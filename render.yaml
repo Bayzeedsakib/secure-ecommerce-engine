@@ -1,0 +1,33 @@
+# Render Blueprint for the API. Values marked "sync: false" are secrets or
+# depend on the deployment, and are typed into the Render dashboard.
+services:
+  - type: web
+    name: secure-ecommerce-api
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: backend
+    # Dev dependencies are needed for the Nest CLI, Prisma CLI and seed script.
+    # The seed is safe to repeat: it skips products that already exist.
+    buildCommand: npm ci --include=dev && npm run build && npm run db:migrate && npm run db:seed
+    startCommand: npm run start:prod
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: CLIENT_URL
+        sync: false
+      - key: CORS_ORIGIN
+        sync: false
+      - key: SEED_ADMIN_EMAIL
+        sync: false
+      - key: SEED_ADMIN_PASSWORD
+        sync: false
+      - key: TRUST_PROXY
+        value: "1"
